@@ -232,9 +232,9 @@
   /** One fixed step: route by mode, then advance the step counter. */
   function update(g, input) {
     if (g.mode === 'title') {
-      // Title idle: the moth hovers over the garden while the player reads.
-      g.moth.y = 360 + Math.sin(g.step * 0.02) * 24;
-      g.moth.x = 640 + Math.sin(g.step * 0.011) * 90;
+      // Title idle: the moth hovers low in the grass, clear of the title text.
+      g.moth.y = 580 + Math.sin(g.step * 0.02) * 16;
+      g.moth.x = 640 + Math.sin(g.step * 0.011) * 130;
       g.moth.flap += DT * 8;
       if (input.clicked && !ML.muteButtonHit(input.clicked.x, input.clicked.y)) {
         startPlaying(g);
@@ -288,6 +288,10 @@
     g.autopilot = true;
     if (mode === 'title') {
       g.mode = 'title';
+      // The title moth hovers low in the grass, clear of the title text.
+      g.moth.x = 640;
+      g.moth.y = 580;
+      g.autopilot = false;
       return;
     }
     g.mode = 'playing';
@@ -327,6 +331,9 @@
       triggerGameOver(g);
     }
     g.autopilot = false;
+    // A clean photo: no invulnerability blink, no shake on the final frame.
+    g.moth.invuln = 0;
+    g.shake = 0;
   }
 
   /** Drive the fixed-step sim with a no-op input: used only by shot modes. */

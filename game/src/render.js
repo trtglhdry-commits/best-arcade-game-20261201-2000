@@ -189,6 +189,10 @@
     w.quadraticCurveTo(8, 22, 0, 8);
     w.closePath();
     w.fill();
+    // Dark outline so the wing reads apart from the body's glow.
+    w.strokeStyle = 'rgba(122,77,18,0.8)';
+    w.lineWidth = 2;
+    w.stroke();
     // Wing spots: two dark amber dots.
     w.fillStyle = 'rgba(122,77,18,0.75)';
     w.beginPath();
@@ -330,10 +334,12 @@
 
   function drawMoth(ctx, moth) {
     mothSprites();
-    var blink = moth.invuln > 0 && (Math.floor(moth.invuln * 12) % 2 === 0);
-    if (blink) return;
-    var flapAngle = Math.sin(moth.flap) * 0.55;
+    // Blink during invulnerability — but never vanish: draw at low alpha instead
+    // of skipping, so the moth is always visible (and screenshottable).
+    var blinking = moth.invuln > 0 && (Math.floor(moth.invuln * 12) % 2 === 0);
     ctx.save();
+    if (blinking) ctx.globalAlpha = 0.35;
+    var flapAngle = Math.sin(moth.flap) * 0.55;
     ctx.translate(moth.x, moth.y);
     ctx.rotate(moth.angle);
     // Left wing (flaps up) and right wing (mirrored).
@@ -373,7 +379,9 @@
       ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
       ctx.font = 'bold ' + t.size + 'px ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = t.color;
-      ctx.fillText(t.text, t.x, t.y);
+      // Keep floating text inside the frame: never clip at the screen edge.
+      var tx = ML.clamp(t.x, 70, W - 70);
+      ctx.fillText(t.text, tx, t.y);
     }
     ctx.globalAlpha = 1;
   }
