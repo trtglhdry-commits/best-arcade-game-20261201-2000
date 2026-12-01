@@ -23,6 +23,9 @@
     return;
   }
 
+  // Debug hook for the playtest harness: read-only state inspection.
+  window.MOTHLIGHT_GAME = game;
+
   // Live play: fixed 60 Hz steps, render each animation frame.
   // Music starts on the first gesture only — browsers lock audio until then.
   var musicStarted = false;
